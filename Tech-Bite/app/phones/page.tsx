@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import {
   ChevronRight,
@@ -240,6 +241,7 @@ export default function PhonesPage() {
   const [currentPage, setCurrentPage] = useState(1)
   const [compareList, setCompareList] = useState<string[]>([])
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const router = useRouter()
 
   // Filter and sort products
   const filteredProducts = useMemo(() => {
@@ -335,7 +337,7 @@ export default function PhonesPage() {
   }
 
   const handleCompareChange = (productId: string, checked: boolean) => {
-    if (checked && compareList.length < 3) {
+    if (checked && compareList.length < 2) {
       setCompareList((prev) => [...prev, productId])
     } else if (!checked) {
       setCompareList((prev) => prev.filter((id) => id !== productId))
@@ -858,7 +860,7 @@ export default function PhonesPage() {
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 flex-wrap">
                 <span className="text-sm font-medium text-[#374151]">
-                  Compare ({compareList.length}/3):
+                  Compare ({compareList.length}/2):
                 </span>
                 {compareList.map((productId) => {
                   const product = allProducts.find((p) => p.id === productId)
@@ -889,6 +891,11 @@ export default function PhonesPage() {
               <Button
                 className="bg-[#2563eb] text-white hover:bg-[#1d4ed8] shrink-0"
                 disabled={compareList.length < 2}
+                onClick={() => {
+                  if (compareList.length >= 2) {
+                    router.push(`/compare?products=${compareList.join(',')}`)
+                  }
+                }}
               >
                 Compare Now
               </Button>
